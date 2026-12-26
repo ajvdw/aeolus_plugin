@@ -1,3 +1,5 @@
+## Running Raspberry PI4?
+
 I've made a build script and a patch for running Aeolus as a standalone app on a Pi 4, but I haven't run it on a real Pi.
 
 The repo already had a standalone target. The main gap was speed: on Linux it used no vector instructions at all, so I added NEON (ARM SIMD) versions of the audio math in simd.cpp.
