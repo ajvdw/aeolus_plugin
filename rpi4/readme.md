@@ -9,6 +9,9 @@ To build, use 64-bit Raspberry Pi OS with desktop. Put build-rpi4.sh and aeolus-
 bash
 bash build-rpi4.sh
 
+You can also download a prebuilt binary from the `aeolus-rpi4` artifact of the
+**Build Aeolus for Raspberry Pi 4** workflow on GitHub Actions.
+
 To run:
 
 bash

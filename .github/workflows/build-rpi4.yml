@@ -1,0 +1,66 @@
+name: Build Aeolus for Raspberry Pi 4
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/build-rpi4.yml'
+      - 'CMakeLists.txt'
+      - 'JUCE/**'
+      - 'Resources/**'
+      - 'Source/**'
+      - 'clap-juce-extensions/**'
+      - 'rpi4/**'
+      - '.gitmodules'
+  push:
+    branches:
+      - master
+    paths:
+      - '.github/workflows/build-rpi4.yml'
+      - 'CMakeLists.txt'
+      - 'JUCE/**'
+      - 'Resources/**'
+      - 'Source/**'
+      - 'clap-juce-extensions/**'
+      - 'rpi4/**'
+      - '.gitmodules'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Raspberry Pi 4 (ARM64)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ pkg-config libasound2-dev libx11-dev libxext-dev \
+            libxrandr-dev libxinerama-dev libxcursor-dev libfreetype-dev libfontconfig1-dev
+
+      - name: Apply Raspberry Pi 4 NEON patch
+        run: git apply rpi4/aeolus-pi4-neon.patch
+
+      - name: Configure
+        run: |
+          cmake -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DWITH_ASIO=OFF \
+            -DCMAKE_CXX_FLAGS="-mcpu=cortex-a72"
+
+      - name: Build standalone app
+        run: cmake --build build --target Aeolus_Standalone --parallel 2
+
+      - name: Upload Raspberry Pi 4 binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: aeolus-rpi4
+          path: build/Aeolus_artefacts/Release/Standalone/Aeolus
+          if-no-files-found: error
